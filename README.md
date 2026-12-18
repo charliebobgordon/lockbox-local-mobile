@@ -6,7 +6,7 @@
 ![React Native](https://img.shields.io/badge/React%20Native-TypeScript-61DAFB?logo=react)
 ![NativeWind](https://img.shields.io/badge/NativeWind-v4-38BDF8)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![GitHub Release](https://img.shields.io/github/v/release/charliebobgordon/lockbox-local-mobile-import-only)](https://github.com/charliebobgordon/lockbox-local-mobile-import-only/releases/latest)
+[![GitHub Release](https://img.shields.io/github/v/release/charliebobgordon/lockbox-local-mobile)](https://github.com/charliebobgordon/lockbox-local-mobile/releases/latest)
 
 ## Background & Motivation
 
@@ -46,7 +46,7 @@ This customized mobile app keeps the Lockbox Local encryption and self-control t
 
 ## Download
 
-Pre-built releases are available on the [Releases page](https://github.com/charliebobgordon/lockbox-local-mobile-import-only/releases/latest).
+Pre-built releases are available on the [Releases page](https://github.com/charliebobgordon/lockbox-local-mobile/releases/latest).
 
 ## Tech Stack
 
