@@ -1,4 +1,4 @@
-# Lockbox Local — Mobile
+# Lockbox Local — Import Only
 
 > A native mobile app (iOS & Android) for storing sensitive information behind configurable time delays — your self-control companion, always in your pocket.
 
@@ -6,13 +6,13 @@
 ![React Native](https://img.shields.io/badge/React%20Native-TypeScript-61DAFB?logo=react)
 ![NativeWind](https://img.shields.io/badge/NativeWind-v4-38BDF8)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![GitHub Release](https://img.shields.io/github/v/release/bleriotnoguia/lockbox-local-mobile)](https://github.com/bleriotnoguia/lockbox-local-mobile/releases/latest)
+[![GitHub Release](https://img.shields.io/github/v/release/charliebobgordon/lockbox-local-mobile-import-only)](https://github.com/charliebobgordon/lockbox-local-mobile-import-only/releases/latest)
 
 ## Background & Motivation
 
 Lockbox Local is inspired by [Pluckeye Lockbox](https://lockbox.pluckeye.net/help), a web service that stores information in "boxes" accessible only after a configurable delay — a simple but effective tool for **self-control**.
 
-This mobile app brings the full Lockbox Local experience to your phone: the same encryption, the same self-control tools, and full cross-platform compatibility with the desktop version, so your lockboxes travel with you.
+This customized mobile app keeps the Lockbox Local encryption and self-control tools while removing the export option. It can import compatible lockbox files from another device or the desktop version.
 
 > **Desktop version also available** — see [github.com/bleriotnoguia/lockbox-local](https://github.com/bleriotnoguia/lockbox-local) for Windows, macOS and Linux.
 
@@ -34,7 +34,7 @@ This mobile app brings the full Lockbox Local experience to your phone: the same
 ### Mobile-specific
 - **Biometric unlock** — Face ID / Fingerprint via `expo-local-authentication`
 - **Local notifications** — get notified when a countdown finishes unlocking
-- **Import/Export** — share `.json` files cross-platform with the desktop version
+- **Import** — restore `.json` lockbox files from another device or the desktop version
 
 ### Monitoring
 - **Self-control statistics** — streaks, success rate, monthly and all-time stats
@@ -46,7 +46,7 @@ This mobile app brings the full Lockbox Local experience to your phone: the same
 
 ## Download
 
-Pre-built releases are available on the [Releases page](https://github.com/bleriotnoguia/lockbox-local-mobile/releases/latest).
+Pre-built releases are available on the [Releases page](https://github.com/charliebobgordon/lockbox-local-mobile-import-only/releases/latest).
 
 ## Tech Stack
 
@@ -61,7 +61,7 @@ Pre-built releases are available on the [Releases page](https://github.com/bleri
 | Secure storage | expo-secure-store (Keychain / Keystore) |
 | Biometrics | expo-local-authentication |
 | Notifications | expo-notifications |
-| Import/Export | expo-file-system + expo-sharing + expo-document-picker |
+| Import | expo-file-system + expo-document-picker |
 
 ## Getting Started
 
@@ -106,14 +106,14 @@ src/
 
 ## Desktop Compatibility
 
-Export files (`.json`) are fully cross-platform compatible with the [desktop Tauri version](https://github.com/bleriotnoguia/lockbox-local). The encryption format, HMAC signatures, and data schema are identical — you can freely move lockboxes between your phone and your computer.
+Imported files (`.json`) must use the format produced by [Lockbox Local Desktop](https://github.com/bleriotnoguia/lockbox-local). The encryption format, HMAC signatures, and data schema are compatible. This customized mobile version intentionally does not expose export functionality.
 
 | | Desktop (Tauri) | Mobile (Expo) |
 |---|:---:|:---:|
 | AES-256-GCM encryption | ✓ | ✓ |
 | PBKDF2 key derivation | ✓ | ✓ |
-| HMAC-signed export | ✓ | ✓ |
-| Import/Export (cross-platform) | ✓ | ✓ |
+| HMAC-signed backup format | ✓ | ✓ |
+| Import (cross-platform) | ✓ | ✓ |
 | Biometric unlock | — | ✓ |
 | Local push notifications | — | ✓ |
 | Windows / macOS / Linux | ✓ | — |

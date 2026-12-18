@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "Lockbox Local",
-    "slug": "lockbox-local",
+    "name": "Lockbox Local — Import Only",
+    "slug": "lockbox-local-import-only",
     "version": "1.5.7",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "scheme": "lockbox-local",
+    "scheme": "lockbox-local-import-only",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
@@ -17,7 +17,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.bleriotnoguia.lockboxlocal",
       "infoPlist": {
-        "NSFaceIDUsageDescription": "Use Face ID to unlock Lockbox Local",
+        "NSFaceIDUsageDescription": "Use Face ID to unlock Lockbox Local — Import Only",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -42,7 +42,7 @@
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "Allow Lockbox Local to use Face ID."
+          "faceIDPermission": "Allow Lockbox Local — Import Only to use Face ID."
         }
       ],
       [
