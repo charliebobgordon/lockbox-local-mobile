@@ -32,7 +32,7 @@ export default function SettingsScreen() {
   const logout = useAuthStore((s) => s.logout);
   const { theme, setTheme } = useThemeStore();
   const { locale, setLocale } = useLocaleStore();
-  const { exportLockboxes, importLockboxes } = useExportImport();
+  const { importLockboxes } = useExportImport();
   const notifSoundEnabled = useNotificationSettingsStore((s) => s.soundEnabled);
   const setNotifSoundEnabled = useNotificationSettingsStore(
     (s) => s.setSoundEnabled
@@ -68,18 +68,6 @@ export default function SettingsScreen() {
       value ? 'true' : 'false'
     );
     setBiometricEnabled(value);
-  };
-
-  const handleExport = async () => {
-    try {
-      await exportLockboxes();
-      Alert.alert(
-        t('settings.exportWarningTitle'),
-        t('settings.exportWarningBody')
-      );
-    } catch (e) {
-      Alert.alert('Error', String(e));
-    }
   };
 
   const handleImport = () => {
@@ -245,7 +233,7 @@ export default function SettingsScreen() {
           />
         </View>
 
-        {/* Import/Export */}
+        {/* Import */}
         <Text className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
           Data
         </Text>
@@ -255,15 +243,6 @@ export default function SettingsScreen() {
           </Text>
         </View>
         <View className="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden mb-6">
-          <TouchableOpacity
-            className="p-4 border-b border-gray-100 dark:border-gray-700"
-            onPress={handleExport}
-            activeOpacity={0.7}
-          >
-            <Text className="text-sm text-gray-700 dark:text-gray-300">
-              {t('settings.export')}
-            </Text>
-          </TouchableOpacity>
           <TouchableOpacity
             className="p-4"
             onPress={handleImport}

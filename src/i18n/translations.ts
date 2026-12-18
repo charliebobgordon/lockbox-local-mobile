@@ -50,12 +50,10 @@ export const translations = {
       languageEn: "English",
       languageFr: "Français",
       import: "Import lockboxes",
-      export: "Export lockboxes",
       biometric: "Biometric unlock",
       biometricHint: "Use Face ID or fingerprint to unlock",
       logout: "Logout",
       importSuccess: "Import successful!",
-      exportSuccess: "Export successful!",
       importedCount: "{{count}} lockbox(es) imported successfully!",
       importNoneNew: "No new lockboxes imported — all names already exist.",
       importErrorIntegrity:
@@ -63,9 +61,6 @@ export const translations = {
       importErrorPassword: "Import failed: wrong source password.",
       importErrorFormat: "Import failed: invalid file format.",
       importErrorGeneric: "Import failed. Details: {{detail}}",
-      exportWarningTitle: "Export successful",
-      exportWarningBody:
-        "Your lockboxes have been exported in encrypted form. If you import this file on another device with a different master password, you will be asked for the source password.",
       importPasswordTitle: "Import from another device?",
       importPasswordBody:
         "If this file was exported from a different device or with a different master password, enter that password below.",
@@ -416,12 +411,10 @@ export const translations = {
       languageEn: "English",
       languageFr: "Français",
       import: "Importer des lockboxes",
-      export: "Exporter des lockboxes",
       biometric: "Déverrouillage biométrique",
       biometricHint: "Utiliser Face ID ou l'empreinte digitale",
       logout: "Déconnexion",
       importSuccess: "Import réussi !",
-      exportSuccess: "Export réussi !",
       importedCount: "{{count}} lockbox(es) importée(s) avec succès !",
       importNoneNew:
         "Aucune nouvelle lockbox importée — tous les noms existent déjà.",
@@ -430,9 +423,6 @@ export const translations = {
       importErrorPassword: "Échec de l'import : mot de passe source incorrect.",
       importErrorFormat: "Échec de l'import : format de fichier invalide.",
       importErrorGeneric: "Échec de l'import. Détail : {{detail}}",
-      exportWarningTitle: "Export réussi",
-      exportWarningBody:
-        "Vos lockboxes ont été exportées sous forme chiffrée. Si vous importez ce fichier sur un autre appareil avec un mot de passe maître différent, le mot de passe source vous sera demandé.",
       importPasswordTitle: "Import depuis un autre appareil ?",
       importPasswordBody:
         "Si ce fichier a été exporté depuis un autre appareil ou avec un mot de passe maître différent, saisissez ce mot de passe ci-dessous.",
