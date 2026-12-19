@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to release (e.g. 1.2.0)"
+        description: "Version to release (e.g. 1.5.8)"
         required: true
         type: string
       prerelease:
@@ -13,54 +13,160 @@ on:
         type: boolean
         default: false
 
-jobs:
-  tag:
-    name: Create tag and trigger release
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
+permissions:
+  contents: write
 
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  verify-expo-token:
+    name: Verify Expo build credentials
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require Expo token
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::EXPO_TOKEN is missing. Add an Expo access token in the repository's Actions secrets."
+            exit 1
+          fi
+
+  prepare:
+    name: Validate version and create tag
+    needs: verify-expo-token
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate version
+        id: version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Run this workflow from the main branch."
+            exit 1
+          fi
+          node <<'NODE'
+          const version = process.env.VERSION;
+          const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(version);
+          if (!match || match.slice(1).some(part => Number(part) > 99)) {
+            console.error('Version must be numeric major.minor.patch, with each part from 0 to 99 (for example 1.5.8).');
+            process.exit(1);
+          }
+          NODE
+          if git ls-remote --exit-code --tags origin "refs/tags/v${VERSION}" >/dev/null 2>&1; then
+            echo "::error::Tag v${VERSION} already exists. Choose a new version."
+            exit 1
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Update app and lockfile versions
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const version = process.env.VERSION;
+          const packageJson = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const lockfile = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+          const appConfig = JSON.parse(fs.readFileSync('app.json', 'utf8'));
+          const [major, minor, patch] = version.split('.').map(Number);
+          const versionCode = major * 10000 + minor * 100 + patch;
+
+          packageJson.version = version;
+          lockfile.version = version;
+          if (lockfile.packages?.['']) lockfile.packages[''].version = version;
+          appConfig.expo.version = version;
+          appConfig.expo.android.versionCode = versionCode;
+
+          fs.writeFileSync('package.json', `${JSON.stringify(packageJson, null, 2)}\n`);
+          fs.writeFileSync('package-lock.json', `${JSON.stringify(lockfile, null, 2)}\n`);
+          fs.writeFileSync('app.json', `${JSON.stringify(appConfig, null, 2)}\n`);
+          NODE
+
+      - name: Commit version bump and create tag
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json app.json
+          git commit -m "chore: bump version to ${VERSION}"
+          git push origin HEAD:main
+          git tag "v${VERSION}"
+          git push origin "v${VERSION}"
+
+  build-android:
+    name: Build Android APK
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+        with:
+          ref: v${{ needs.prepare.outputs.version }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+          cache: npm
 
-      - name: Bump version in package.json and app.json
-        run: |
-          VERSION="${{ inputs.version }}"
-          # package.json
-          node -e "
-            const fs = require('fs');
-            const pkg = JSON.parse(fs.readFileSync('package.json','utf8'));
-            pkg.version = process.argv[1];
-            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
-          " "$VERSION"
-          # app.json
-          node -e "
-            const fs = require('fs');
-            const app = JSON.parse(fs.readFileSync('app.json','utf8'));
-            app.expo.version = process.argv[1];
-            // Increment buildNumber / versionCode automatically
-            const parts = process.argv[1].split('.').map(Number);
-            const build = parts[0] * 10000 + parts[1] * 100 + parts[2];
-            if (app.expo.ios) app.expo.ios.buildNumber = String(build);
-            if (app.expo.android) app.expo.android.versionCode = build;
-            fs.writeFileSync('app.json', JSON.stringify(app, null, 2) + '\n');
-          " "$VERSION"
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Commit version bump
-        run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add package.json app.json
-          git commit -m "chore: bump version to ${{ inputs.version }}"
-          git push
+      - name: Setup EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
 
-      - name: Create and push tag
+      - name: Build Android APK with EAS
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
-          git tag "v${{ inputs.version }}"
-          git push origin "v${{ inputs.version }}"
+          eas build --platform android --profile preview --non-interactive --wait --json > build-result.json
+          BUILD_URL=$(jq -r '.[0].artifacts.buildUrl // empty' build-result.json)
+          if [ -z "$BUILD_URL" ]; then
+            echo "::error::EAS completed without returning an APK download URL."
+            cat build-result.json
+            exit 1
+          fi
+          mkdir -p artifacts
+          curl --fail --location "$BUILD_URL" -o "artifacts/lockbox-local-v${{ needs.prepare.outputs.version }}.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: artifacts/*.apk
+          if-no-files-found: error
+
+  publish:
+    name: Publish APK release
+    needs: [prepare, build-android]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK
+        uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: dist/
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.prepare.outputs.version }}
+          name: Lockbox Local v${{ needs.prepare.outputs.version }}
+          body: "Android APK build for Lockbox Local v${{ needs.prepare.outputs.version }}."
+          prerelease: ${{ inputs.prerelease }}
+          files: dist/*.apk
